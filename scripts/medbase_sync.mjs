@@ -3,14 +3,14 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 const BASE = 'https://api.medbase.ma/api/v1';
-const KEY = process.env.MEDBASE_API_KEY;
+const KEY = (process.env.MEDBASE_API_KEY || '').trim();
 if (!KEY) { console.error('MEDBASE_API_KEY manquante (Settings > Secrets and variables > Actions).'); process.exit(1); }
 const OUT = 'data/medbase-prix.json';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function get(path, tries = 6) {
   for (let i = 0; i < tries; i++) {
-    const r = await fetch(BASE + path, { headers: { 'X-API-Key': KEY, Accept: 'application/json' } });
+    const r = await fetch(BASE + path, { headers: { 'X-API-Key': KEY, Authorization: 'Bearer ' + KEY, Accept: 'application/json' } });
     if (r.status === 429 || r.status >= 500) { await sleep(2000 * (i + 1)); continue; }
     if (!r.ok) throw new Error(`MedBase ${r.status} sur ${path} (request ${r.headers.get('x-request-id')})`);
     return r.json();
